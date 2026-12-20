@@ -1,0 +1,814 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forest Guardian | Disaster Intelligence Platform</title>
+<meta name="description" content="Forest Guardian is a disaster intelligence platform that predicts risk, simulates scenarios, estimates damage and plans emergency response using AI and digital twin technology.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4f1ea; --paper2:#ebe7dc; --white:#fbfaf6;
+  --ink:#14241b; --soft:#4d5b52; --line:#d6d1c2;
+  --forest:#17392b; --forest2:#0f2a1f; --moss:#5d7d4c;
+  --signal:#d4472a; --amber:#d99a1c; --water:#2e6f8e;
+  --serif:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --max:1180px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{font-family:var(--sans);background:var(--paper);color:var(--ink);line-height:1.6;font-size:16.5px;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+svg{display:block;max-width:100%}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+section{padding:96px 0;border-top:1px solid var(--line)}
+.mono{font-family:var(--mono)}
+.label{font-family:var(--mono);font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:var(--moss);font-weight:500;display:block;margin-bottom:18px}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.1;letter-spacing:-.015em}
+h2{font-size:clamp(2rem,4.2vw,3.1rem);max-width:820px}
+h3{font-size:1.35rem;line-height:1.25}
+p.lede{font-size:1.18rem;color:var(--soft);max-width:700px;margin-top:20px}
+.sec-head{margin-bottom:56px}
+
+/* utility + nav */
+.util{background:var(--forest2);color:#cfdcd2;font-size:.8rem}
+.util .wrap{display:flex;justify-content:space-between;gap:16px;padding-top:9px;padding-bottom:9px}
+.util a{text-decoration:none;opacity:.9;margin-left:20px}
+.util a:hover{opacity:1;text-decoration:underline}
+header.site{position:sticky;top:0;z-index:40;background:rgba(244,241,234,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;justify-content:space-between;height:70px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none}
+.brand b{font-family:var(--serif);font-size:1.3rem;letter-spacing:-.01em;font-weight:600}
+.brand small{display:block;font-family:var(--mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);margin-top:-2px}
+nav.main{display:flex;gap:30px;font-size:.93rem}
+nav.main a{text-decoration:none;color:var(--soft);padding:6px 0;border-bottom:1px solid transparent}
+nav.main a:hover{color:var(--ink);border-color:var(--ink)}
+.btn{display:inline-block;font-family:var(--sans);font-weight:500;font-size:.95rem;text-decoration:none;padding:13px 24px;border:1px solid var(--forest);background:var(--forest);color:#fff;cursor:pointer;transition:.18s;border-radius:2px}
+.btn:hover{background:var(--forest2)}
+.btn.alt{background:transparent;color:var(--forest)}
+.btn.alt:hover{background:var(--forest);color:#fff}
+.btn.sm{padding:10px 18px;font-size:.88rem}
+.burger{display:none;background:none;border:1px solid var(--ink);padding:8px 12px;font-family:var(--mono);font-size:.78rem;cursor:pointer;color:var(--ink)}
+
+/* hero */
+.hero{border-top:0;padding:72px 0 0}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
+.hero h1{font-size:clamp(2.7rem,6.2vw,4.8rem);margin-bottom:26px}
+.hero h1 em{font-style:italic;color:var(--moss);font-weight:400}
+.hero p.lede{margin-bottom:34px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.mapbox{background:var(--forest2);border:1px solid var(--forest2);position:relative}
+.mapbox svg{width:100%;height:auto}
+.mapcap{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.68rem;color:#9fb5a6;padding:10px 14px;border-top:1px solid #254536}
+.pillars{display:grid;grid-template-columns:repeat(4,1fr);margin-top:72px;border-top:1px solid var(--ink)}
+.pillars div{padding:26px 24px 30px 0}
+.pillars div+div{padding-left:24px;border-left:1px solid var(--line)}
+.pillars b{display:block;font-family:var(--serif);font-size:1.5rem;margin-bottom:6px}
+.pillars span{font-size:.92rem;color:var(--soft);display:block}
+
+/* questions */
+.qwrap{display:grid;grid-template-columns:1fr 1fr;gap:0 64px}
+.qlist{list-style:none;counter-reset:q}
+.qlist li{counter-increment:q;display:flex;gap:20px;padding:20px 0;border-top:1px solid var(--line);font-family:var(--serif);font-size:1.3rem;line-height:1.3}
+.qlist li::before{content:counter(q,decimal-leading-zero);font-family:var(--mono);font-size:.78rem;color:var(--signal);padding-top:.5em;min-width:24px}
+.qlist li:last-child{border-bottom:1px solid var(--line)}
+
+/* capability rows */
+.cap{display:grid;grid-template-columns:90px 1fr 1fr;gap:40px;padding:42px 0;border-top:1px solid var(--line)}
+.cap:last-child{border-bottom:1px solid var(--line)}
+.cap .no{font-family:var(--mono);color:var(--signal);font-size:.9rem;padding-top:.5em}
+.cap h3{font-size:1.9rem;margin-bottom:12px}
+.cap p{color:var(--soft)}
+.cap ul{list-style:none;font-size:.95rem}
+.cap li{padding:9px 0;border-bottom:1px dotted var(--line)}
+.cap li:first-child{padding-top:0}
+.cap li::before{content:"+ ";font-family:var(--mono);color:var(--moss)}
+
+/* tables */
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+th{font-family:var(--mono);font-weight:500;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;text-align:left;color:var(--soft);padding:12px 16px 12px 0;border-bottom:1px solid var(--ink)}
+td{padding:18px 16px 18px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{font-family:var(--serif);font-size:1.15rem;font-weight:600;width:22%}
+td.dim{color:var(--soft)}
+.alt-bg{background:var(--paper2)}
+.dark{background:var(--forest2);color:#e8efe9;border-top:0}
+.dark .label{color:#9bbf8a}
+.dark p.lede,.dark .soft{color:#a9bdb0}
+
+/* flow */
+.flow{display:grid;grid-template-columns:repeat(6,1fr);border-top:1px solid #35574a;margin-top:12px}
+.flow div{padding:22px 18px 8px 0}
+.flow div+div{padding-left:18px;border-left:1px solid #254536}
+.flow i{font-style:normal;font-family:var(--mono);font-size:.72rem;color:#9bbf8a}
+.flow b{display:block;font-family:var(--serif);font-size:1.2rem;margin:6px 0 4px}
+.flow span{font-size:.86rem;color:#a9bdb0;display:block}
+.twins{display:grid;grid-template-columns:1fr 1fr;gap:56px;margin-bottom:64px}
+.twins h3{font-size:1.5rem;margin-bottom:10px}
+.twins p{color:#a9bdb0}
+
+/* simulator */
+.sim{display:grid;grid-template-columns:320px 1fr;border:1px solid var(--ink);background:var(--white)}
+.ctrl{padding:26px;border-right:1px solid var(--ink);background:var(--paper)}
+.ctrl h4{font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--moss);margin-bottom:18px;font-weight:500}
+.f{margin-bottom:20px}
+.f label{display:flex;justify-content:space-between;font-size:.88rem;font-weight:500;margin-bottom:8px}
+.f label span{font-family:var(--mono);color:var(--signal)}
+input[type=range]{width:100%;accent-color:var(--forest)}
+select,input[type=text],input[type=email],textarea{width:100%;font:inherit;padding:11px 12px;border:1px solid var(--ink);background:var(--white);color:var(--ink);border-radius:2px}
+.out{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--ink)}
+.out div{padding:16px 18px;border-right:1px solid var(--line)}
+.out div:last-child{border-right:0}
+.out small{display:block;font-family:var(--mono);font-size:.64rem;letter-spacing:.1em;text-transform:uppercase;color:var(--soft)}
+.out b{font-family:var(--serif);font-size:1.45rem;display:block;margin-top:2px}
+.out b.bad{color:var(--signal)}.out b.ok{color:var(--moss)}
+.simnote{font-size:.82rem;color:var(--soft);margin-top:14px}
+.simmap svg{width:100%;height:auto;background:#eef0e4}
+
+/* plans */
+.plan-tag{display:inline-block;font-family:var(--mono);font-size:.72rem;background:var(--forest);color:#fff;padding:3px 9px;margin-bottom:6px}
+
+/* tabs */
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--ink);margin-bottom:40px;flex-wrap:wrap}
+.tab{background:none;border:0;border-bottom:3px solid transparent;font:inherit;font-weight:500;padding:14px 26px 14px 0;margin-right:26px;cursor:pointer;color:var(--soft);margin-bottom:-1px}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--signal)}
+.panel{display:none;grid-template-columns:1.1fr .9fr;gap:56px}
+.panel.on{display:grid}
+.panel h3{font-size:2rem;margin-bottom:12px}
+.panel p{color:var(--soft);margin-bottom:20px}
+.panel ul{list-style:none}
+.panel li{padding:12px 0;border-top:1px solid var(--line)}
+.panel li:last-child{border-bottom:1px solid var(--line)}
+.signals{background:var(--paper2);padding:28px;align-self:start}
+.signals small{font-family:var(--mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--soft)}
+.signals ul{margin-top:14px}
+.signals li{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.84rem;padding:10px 0}
+
+/* product mock */
+.app{border:1px solid var(--ink);background:var(--white);box-shadow:14px 14px 0 var(--paper2)}
+.app-top{display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid var(--line);font-size:.8rem;background:var(--paper)}
+.app-top .dots{display:flex;gap:6px}.app-top .dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.app-top .url{flex:1;font-family:var(--mono);font-size:.72rem;color:var(--soft);background:var(--white);border:1px solid var(--line);padding:4px 10px}
+.app-body{display:grid;grid-template-columns:200px 1fr 250px;min-height:420px}
+.app-side{border-right:1px solid var(--line);padding:14px 0;background:var(--paper)}
+.app-side a{display:block;padding:9px 18px;font-size:.84rem;text-decoration:none;color:var(--soft);border-left:3px solid transparent}
+.app-side a.on{color:var(--ink);font-weight:600;border-left-color:var(--signal);background:var(--white)}
+.app-map svg{width:100%;height:100%;min-height:420px;background:#eef0e4}
+.app-right{border-left:1px solid var(--line);padding:16px;font-size:.82rem}
+.app-right h5{font-family:var(--mono);font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);font-weight:500;margin-bottom:10px}
+.alert{border:1px solid var(--line);padding:10px 12px;margin-bottom:10px;border-left:4px solid var(--amber)}
+.alert.hi{border-left-color:var(--signal)}.alert.lo{border-left-color:var(--moss)}
+.alert b{display:block;font-size:.84rem}
+.alert span{color:var(--soft);font-size:.76rem}
+.mod{display:grid;grid-template-columns:repeat(2,1fr);gap:0 48px;margin-top:56px}
+.mod div{padding:16px 0;border-top:1px solid var(--line);display:flex;gap:18px}
+.mod b{min-width:170px;font-family:var(--serif);font-size:1.1rem}
+.mod span{color:var(--soft);font-size:.93rem}
+
+/* customers */
+.cust{columns:2;column-gap:64px}
+.cust div{break-inside:avoid;padding:18px 0;border-top:1px solid var(--line)}
+.cust b{display:block;font-family:var(--serif);font-size:1.2rem}
+.cust span{color:var(--soft);font-size:.93rem}
+
+.chain{display:flex;flex-wrap:wrap;gap:8px 0;margin-top:34px;font-family:var(--mono);font-size:.78rem}
+.chain span{border:1px solid var(--ink);padding:8px 14px;background:var(--white)}
+.chain i{font-style:normal;padding:8px 10px;color:var(--signal)}
+
+/* principles */
+.princ{display:grid;grid-template-columns:repeat(3,1fr);gap:0}
+.princ div{padding:30px 30px 30px 0}
+.princ div+div{padding-left:30px;border-left:1px solid #35574a}
+.princ h3{font-size:1.4rem;margin-bottom:10px}
+.princ p{color:#a9bdb0;font-size:.95rem}
+
+/* roadmap */
+.road{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--ink);background:var(--white)}
+.road div{padding:32px}
+.road div+div{border-left:1px solid var(--ink)}
+.road .st{font-family:var(--mono);font-size:.72rem;letter-spacing:.1em;color:var(--signal);text-transform:uppercase}
+.road h3{font-size:1.7rem;margin:8px 0 16px}
+.road ul{list-style:none;font-size:.94rem;color:var(--soft)}
+.road li{padding:8px 0;border-top:1px solid var(--line)}
+
+/* faq */
+details{border-top:1px solid var(--line);padding:22px 0}
+details:last-child{border-bottom:1px solid var(--line)}
+summary{font-family:var(--serif);font-size:1.25rem;font-weight:600;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:20px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-family:var(--mono);color:var(--signal)}
+details[open] summary::after{content:"\2212"}
+details p{margin-top:12px;color:var(--soft);max-width:760px}
+
+/* contact */
+.contact{display:grid;grid-template-columns:1fr 1fr;gap:72px}
+.contact form{display:grid;gap:18px}
+.contact label{font-size:.85rem;font-weight:500;display:block;margin-bottom:6px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.contact .meta{margin-top:40px;font-size:.93rem;color:var(--soft)}
+.contact .meta div{padding:14px 0;border-top:1px solid var(--line)}
+.contact .meta b{color:var(--ink);display:block;font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;margin-bottom:2px;font-weight:500}
+#fmsg{font-size:.9rem;color:var(--moss);min-height:1.4em}
+
+footer{background:var(--forest2);color:#a9bdb0;padding:64px 0 28px;border-top:0;font-size:.9rem}
+.fgrid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:40px;padding-bottom:44px;border-bottom:1px solid #254536}
+footer h6{font-family:var(--mono);font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:#e8efe9;margin-bottom:14px;font-weight:500}
+footer a{display:block;text-decoration:none;padding:4px 0}
+footer a:hover{color:#fff}
+.fbot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:24px;font-size:.8rem}
+.disc{max-width:360px;margin-top:14px;font-size:.84rem}
+
+@media (max-width:980px){
+  .hero-grid,.qwrap,.twins,.panel.on,.contact{grid-template-columns:1fr}
+  .cap{grid-template-columns:50px 1fr;gap:20px}
+  .cap ul{grid-column:2}
+  .pillars{grid-template-columns:1fr 1fr}
+  .pillars div:nth-child(3){padding-left:0;border-left:0}
+  .flow{grid-template-columns:1fr 1fr}
+  .flow div:nth-child(odd){padding-left:0;border-left:0}
+  .sim{grid-template-columns:1fr}
+  .ctrl{border-right:0;border-bottom:1px solid var(--ink)}
+  .out{grid-template-columns:1fr 1fr}
+  .out div:nth-child(2){border-right:0}
+  .out div:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .app-body{grid-template-columns:1fr}
+  .app-side{display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:0}
+  .app-side a{white-space:nowrap;border-left:0;border-bottom:3px solid transparent}
+  .app-side a.on{border-bottom-color:var(--signal)}
+  .app-right{border-left:0;border-top:1px solid var(--line)}
+  .mod{grid-template-columns:1fr}
+  .cust{columns:1}
+  .princ,.road{grid-template-columns:1fr}
+  .princ div+div{padding-left:0;border-left:0;border-top:1px solid #35574a}
+  .road div+div{border-left:0;border-top:1px solid var(--ink)}
+  .fgrid{grid-template-columns:1fr 1fr}
+  nav.main{display:none;position:absolute;left:0;right:0;top:70px;background:var(--paper);flex-direction:column;padding:20px 24px;gap:14px;border-bottom:1px solid var(--line)}
+  nav.main.open{display:flex}
+  .burger{display:block}
+  .hd-cta{display:none}
+  section{padding:68px 0}
+  .util .wrap>span{display:none}
+}
+@media (max-width:560px){
+  .pillars{grid-template-columns:1fr}
+  .pillars div+div{padding-left:0;border-left:0;border-top:1px solid var(--line)}
+  .row2{grid-template-columns:1fr}
+  .flow{grid-template-columns:1fr}
+  .flow div+div{padding-left:0;border-left:0;border-top:1px solid #254536}
+  table,thead,tbody,tr,td,th{display:block}
+  thead{display:none}
+  tr{padding:16px 0;border-bottom:1px solid var(--line)}
+  td{border:0;padding:3px 0;width:auto!important}
+  .out b{font-size:1.2rem}
+  .fgrid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="util"><div class="wrap">
+  <span>Decision-support platform for disaster preparedness</span>
+  <div><a href="#solutions">Solutions</a><a href="#faq">FAQ</a><a href="#contact">Contact</a></div>
+</div></div>
+
+<header class="site">
+  <div class="wrap bar">
+    <a class="brand" href="#top" aria-label="Forest Guardian home">
+      <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true">
+        <rect width="40" height="40" fill="#17392b"/>
+        <g fill="none" stroke="#9bbf8a" stroke-width="1.2"><ellipse cx="20" cy="21" rx="15" ry="11"/><ellipse cx="20" cy="21" rx="10" ry="7"/></g>
+        <path d="M20 8 28 22H12z" fill="#f4f1ea"/><path d="M20 15 25 24H15z" fill="#17392b"/>
+        <circle cx="20" cy="21" r="2.4" fill="#d4472a"/>
+      </svg>
+      <span><b>Forest Guardian</b><small>Disaster Intelligence</small></span>
+    </a>
+    <nav class="main" id="nav">
+      <a href="#platform">Platform</a>
+      <a href="#data">Data</a>
+      <a href="#simulation">Simulation</a>
+      <a href="#solutions">Solutions</a>
+      <a href="#product">Product</a>
+      <a href="#roadmap">Roadmap</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a href="#contact" class="btn sm hd-cta">Request a briefing</a>
+    <button class="burger" id="burger" aria-label="Open menu">MENU</button>
+  </div>
+</header>
+
+<main id="top">
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <span class="label">Predict &middot; Simulate &middot; Prepare &middot; Protect</span>
+        <h1>Know what a disaster could do <em>before</em> it starts.</h1>
+        <p class="lede">Forest Guardian connects environmental monitoring, AI and digital twin technology so organizations can see where risk is building, test how a disaster could unfold, and plan the response in advance.</p>
+        <div class="cta"><a class="btn" href="#contact">Request a briefing</a><a class="btn alt" href="#simulation">Try the simulator</a></div>
+      </div>
+      <div class="mapbox">
+        <svg id="heroMap" viewBox="0 0 600 520" role="img" aria-label="Topographic map with sensors and a risk zone"></svg>
+        <div class="mapcap"><span>DIGITAL TWIN / SAMPLE REGION</span><span>ILLUSTRATIVE DATA</span></div>
+      </div>
+    </div>
+    <div class="pillars">
+      <div><b>Predict</b><span>Early warnings with risk level, confidence and contributing factors.</span></div>
+      <div><b>Simulate</b><span>Test hypothetical scenarios on a live model of the environment.</span></div>
+      <div><b>Prepare</b><span>Turn projected impact into resource needs and deployment plans.</span></div>
+      <div><b>Protect</b><span>Give decision-makers evidence to act earlier and learn afterwards.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- QUESTIONS -->
+<section id="why">
+  <div class="wrap">
+    <div class="qwrap">
+      <div>
+        <span class="label">Beyond detection</span>
+        <h2>Most tools say a disaster is happening. We help you understand it.</h2>
+        <p class="lede">Forest Guardian is built to answer the questions emergency planners actually face, before an incident rather than after.</p>
+      </div>
+      <ol class="qlist">
+        <li>What could happen?</li>
+        <li>Where could it happen?</li>
+        <li>How severe could it become?</li>
+        <li>What areas and people could be affected?</li>
+        <li>What resources would be required?</li>
+        <li>What actions could reduce the damage?</li>
+        <li>What if the disaster could not be contained?</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- PLATFORM -->
+<section id="platform" class="alt-bg">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="label">The platform</span>
+      <h2>Four capabilities, one connected workflow</h2>
+      <p class="lede">Each stage feeds the next, from the first warning sign to the lessons learned afterwards. They work as one system, not four separate products.</p>
+    </div>
+    <div class="cap">
+      <div class="no">01</div>
+      <div><h3>Prediction</h3><p>The platform combines current conditions with historical patterns to estimate where risk is rising, and raises an early warning when a threshold is reached. Predictions express risk and uncertainty; they are not guarantees.</p></div>
+      <ul><li>Location and type of potential disaster</li><li>Risk level and confidence</li><li>Factors contributing to the warning</li><li>Recommended monitoring or preparation actions</li></ul>
+    </div>
+    <div class="cap">
+      <div class="no">02</div>
+      <div><h3>Simulation</h3><p>Select a location on the digital twin, set a hypothetical scenario and see how a disaster could develop. Change weather assumptions or response strategies and compare outcomes side by side.</p></div>
+      <ul><li>Spread, extent and direction</li><li>Communities, roads and infrastructure exposed</li><li>Environmental, agricultural and economic damage</li><li>Current conditions vs. changed weather vs. response plans</li></ul>
+    </div>
+    <div class="cap">
+      <div class="no">03</div>
+      <div><h3>Response Planning</h3><p>Simulated impact is linked to real emergency resources, so teams can estimate what is needed, where it should come from and where it should be deployed.</p></div>
+      <ul><li>Fire, medical, shelter and evacuation requirements</li><li>Stations, vehicles, hospitals and personnel</li><li>Emergency routes and alternatives</li><li>Side-by-side comparison of response plans</li></ul>
+    </div>
+    <div class="cap">
+      <div class="no">04</div>
+      <div><h3>Historical Intelligence</h3><p>Past incidents are stored, analyzed and compared with current conditions. After each event, predictions and simulations are checked against what actually happened, then recalibrated.</p></div>
+      <ul><li>Pattern recognition across previous disasters</li><li>Past vs. present condition comparison</li><li>Outcome validation: spread, damage, resources, routes</li><li>Continuous model evaluation and recalibration</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- DATA -->
+<section id="data">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="label">Data collection</span>
+      <h2>A digital picture of the environment, the people and the resources</h2>
+      <p class="lede">Before anything can be predicted or simulated, the platform combines four kinds of information into a single model.</p>
+    </div>
+    <table>
+      <thead><tr><th>Source</th><th>What it provides</th><th>Why it matters</th></tr></thead>
+      <tbody>
+        <tr><td>Satellite imagery</td><td>Vegetation condition and forest density, land-use change, surface temperature, water and flood extent, smoke indicators where detectable.</td><td class="dim">Shows what is happening across an entire region, not just near individual stations.</td></tr>
+        <tr><td>IoT sensors</td><td>Air and surface temperature, humidity, soil moisture, rainfall, river and reservoir levels, air quality, wind speed and direction.</td><td class="dim">Frequent, localized readings that complement the broad satellite view.</td></tr>
+        <tr><td>Drones</td><td>High-resolution imagery, vegetation monitoring, post-incident damage assessment, surveys of hard-to-reach areas.</td><td class="dim">Fills the gap between satellite coverage and ground sensors.</td></tr>
+        <tr><td>Historical and external data</td><td>Previous disasters, weather and climate records, topography, population density, roads, hospitals, fire stations and available emergency resources.</td><td class="dim">Adds the people, infrastructure and resources that determine real-world impact.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- TWIN -->
+<section class="dark" id="twin">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="label">AI and digital twin engine</span>
+      <h2>A living model, not just a map</h2>
+      <p class="lede">A digital twin is a virtual representation of a real environment that is continuously updated with real-world data. It can represent current conditions and simulate how they might change. AI weighs many signals together instead of reacting to a single measurement.</p>
+    </div>
+    <div class="twins">
+      <div><h3>Forest twin</h3><p>Terrain and elevation, trees and vegetation, rivers and water sources, roads and nearby communities, environmental conditions and sensor locations.</p></div>
+      <div><h3>City twin</h3><p>Buildings, roads, drainage systems, population distribution and critical infrastructure, with the same simulation engine on top.</p></div>
+    </div>
+    <span class="label">Example: how a fire-risk warning is built</span>
+    <div class="flow">
+      <div><i>01</i><b>Sensors</b><span>Temperatures are rising.</span></div>
+      <div><i>02</i><b>Satellite</b><span>Vegetation is unusually dry.</span></div>
+      <div><i>03</i><b>History</b><span>Similar conditions preceded past fires.</span></div>
+      <div><i>04</i><b>AI analysis</b><span>Signals are combined and weighed.</span></div>
+      <div><i>05</i><b>Assessment</b><span>Risk is ranked area by area.</span></div>
+      <div><i>06</i><b>Early warning</b><span>Alert with location, level and confidence.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- SIMULATION -->
+<section id="simulation">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="label">Simulation</span>
+      <h2>Change the conditions. Watch the outcome change.</h2>
+      <p class="lede">This simplified demo shows the idea behind the simulation module: adjust wind, fuel dryness and response, and see how projected spread, exposure and resource needs shift.</p>
+    </div>
+    <div class="sim">
+      <div class="ctrl">
+        <h4>Scenario controls</h4>
+        <div class="f"><label for="wspd">Wind speed <span id="vspd">25 km/h</span></label><input type="range" id="wspd" min="0" max="60" value="25"></div>
+        <div class="f"><label for="wdir">Wind direction <span id="vdir">60&deg; NE</span></label><input type="range" id="wdir" min="0" max="359" value="60"></div>
+        <div class="f"><label for="fuel">Vegetation dryness</label>
+          <select id="fuel"><option value="0.7">Low</option><option value="1" selected>Moderate</option><option value="1.35">High</option></select></div>
+        <div class="f"><label for="plan">Response plan</label>
+          <select id="plan"><option value="1">Plan A: existing stations</option><option value="0.78">Plan B: add nearby stations</option><option value="0.6">Plan C: add evacuation and medical support</option></select></div>
+        <p class="simnote">Illustrative model on sample terrain. Not a forecast. Production simulations use validated physical models and real data.</p>
+      </div>
+      <div class="simmap">
+        <svg id="simMap" viewBox="0 0 640 420" role="img" aria-label="Interactive fire spread simulation"></svg>
+        <div class="out">
+          <div><small>Projected area</small><b id="oArea">-</b></div>
+          <div><small>Community</small><b id="oCom">-</b></div>
+          <div><small>Access road</small><b id="oRoad">-</b></div>
+          <div><small>Indicative crews</small><b id="oCrew">-</b></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RESPONSE -->
+<section class="alt-bg" id="response">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="label">Response planning</span>
+      <h2>From &ldquo;what will happen&rdquo; to &ldquo;what do we need&rdquo;</h2>
+      <p class="lede">Imagine a fire threatens two communities. One is closer to available firefighting resources. The other is farther away but has a larger population. Forest Guardian lets decision-makers compare the options with evidence.</p>
+    </div>
+    <table>
+      <thead><tr><th>Response plan</th><th>What the system evaluates</th></tr></thead>
+      <tbody>
+        <tr><td><span class="plan-tag">PLAN A</span><br>Existing stations</td><td>Available resources respond from existing stations. Projected outcome, resource requirement and limitations.</td></tr>
+        <tr><td><span class="plan-tag">PLAN B</span><br>Nearby stations</td><td>Additional resources are allocated from nearby stations. Compared against Plan A for coverage and travel time.</td></tr>
+        <tr><td><span class="plan-tag">PLAN C</span><br>Evacuation and medical</td><td>Additional evacuation and medical support is prepared. Compared for exposure of people and potential shortages.</td></tr>
+      </tbody>
+    </table>
+    <p class="soft" style="margin-top:22px;color:var(--soft);max-width:760px">Emergency route planning identifies roads that may become unsafe, alternative routes, distances and travel times. Actual dispatch and route authorization always remain with the responsible authorities.</p>
+  </div>
+</section>
+
+<!-- SOLUTIONS -->
+<section id="solutions">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="label">Solutions</span>
+      <h2>One platform. The data and models change with the hazard.</h2>
+    </div>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" data-t="0">Floods</button>
+      <button class="tab" role="tab" aria-selected="false" data-t="1">Forest fires</button>
+      <button class="tab" role="tab" aria-selected="false" data-t="2">Landslides</button>
+      <button class="tab" role="tab" aria-selected="false" data-t="3">Industrial</button>
+      <button class="tab" role="tab" aria-selected="false" data-t="4">Urban heat</button>
+    </div>
+    <div class="panel on" data-p="0">
+      <div><h3>Flood management</h3><p>Predict flooding from rainfall and water levels, then simulate how water could spread through communities.</p>
+      <ul><li>Predict potential flooding using rainfall and water-level data</li><li>Simulate how floodwater could spread, including extent and depth</li><li>Identify affected communities and infrastructure</li><li>Estimate evacuation, medical and rescue requirements</li><li>Identify alternative emergency routes</li></ul></div>
+      <div class="signals"><small>Signals analyzed</small><ul><li><span>Rainfall</span><span>input</span></li><li><span>River levels</span><span>input</span></li><li><span>Drainage</span><span>input</span></li><li><span>Soil saturation</span><span>input</span></li></ul></div>
+    </div>
+    <div class="panel" data-p="1">
+      <div><h3>Forest fire management</h3><p>Find dry, windy, vulnerable areas early and test containment plans before ignition.</p>
+      <ul><li>Identify areas with elevated fire risk</li><li>Simulate potential fire spread</li><li>Estimate environmental and economic damage</li><li>Plan firefighting resource allocation</li><li>Identify nearby communities that may need protection</li></ul></div>
+      <div class="signals"><small>Signals analyzed</small><ul><li><span>Temperature</span><span>input</span></li><li><span>Humidity</span><span>input</span></li><li><span>Vegetation dryness</span><span>input</span></li><li><span>Wind speed and direction</span><span>input</span></li></ul></div>
+    </div>
+    <div class="panel" data-p="2">
+      <div><h3>Landslide management</h3><p>Monitor rainfall and soil conditions to locate unstable slopes and protect access routes.</p>
+      <ul><li>Monitor rainfall and soil conditions</li><li>Identify potentially unstable slopes</li><li>Simulate possible affected areas</li><li>Identify nearby roads and communities at risk</li><li>Plan emergency access and evacuation support</li></ul></div>
+      <div class="signals"><small>Signals analyzed</small><ul><li><span>Rainfall</span><span>input</span></li><li><span>Slope</span><span>input</span></li><li><span>Soil conditions</span><span>input</span></li><li><span>Geological information</span><span>input</span></li></ul></div>
+    </div>
+    <div class="panel" data-p="3">
+      <div><h3>Industrial disaster management</h3><p>Understand how an incident at an industrial estate could affect the surrounding area.</p>
+      <ul><li>Monitor environmental and operational conditions</li><li>Identify potential environmental hazards</li><li>Simulate possible impacts on surrounding areas</li><li>Estimate infrastructure and economic damage</li><li>Plan emergency resources and response requirements</li></ul></div>
+      <div class="signals"><small>Signals analyzed</small><ul><li><span>Air quality</span><span>input</span></li><li><span>Water quality</span><span>input</span></li><li><span>Pollutant measurements</span><span>input</span></li><li><span>Operational conditions</span><span>input</span></li></ul></div>
+    </div>
+    <div class="panel" data-p="4">
+      <div><h3>Urban heat</h3><p>Show where cities are most exposed to heat so cooling and green space can be prioritized.</p>
+      <ul><li>Map temperature, vegetation and building density</li><li>Identify the most heat-exposed districts</li><li>Compare mitigation scenarios</li><li>Support infrastructure and planning decisions</li></ul></div>
+      <div class="signals"><small>Signals analyzed</small><ul><li><span>Temperature</span><span>input</span></li><li><span>Vegetation</span><span>input</span></li><li><span>Building density</span><span>input</span></li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCT -->
+<section class="alt-bg" id="product">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="label">The product</span>
+      <h2>One web platform for the whole workflow</h2>
+      <p class="lede">A single dashboard gives each team the modules relevant to its role, from live monitoring to historical analytics.</p>
+    </div>
+    <div class="app">
+      <div class="app-top"><div class="dots"><i></i><i></i><i></i></div><div class="url">app.forestguardian.example / simulation</div></div>
+      <div class="app-body">
+        <div class="app-side">
+          <a>Overview</a><a>Live Monitoring</a><a>Risk Prediction</a><a class="on">Disaster Simulation</a><a>Damage Assessment</a><a>Resource Planning</a><a>Historical Analytics</a>
+        </div>
+        <div class="app-map"><svg id="appMap" viewBox="0 0 560 440" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg></div>
+        <div class="app-right">
+          <h5>Active alerts</h5>
+          <div class="alert hi"><b>Elevated fire risk: Zone C</b><span>Dry vegetation, strong wind. Confidence: sample</span></div>
+          <div class="alert"><b>Rising river level: Station 4</b><span>Compare with 2 historical events</span></div>
+          <div class="alert lo"><b>Zone B: low risk</b><span>Higher humidity, healthy vegetation</span></div>
+          <h5 style="margin-top:18px">Scenario</h5>
+          <div class="alert lo" style="border-left-color:var(--forest)"><b>Scenario B: wind shift</b><span>Projected spread and exposed community updated</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="mod">
+      <div><b>Overview</b><span>Current environmental conditions and overall risk levels.</span></div>
+      <div><b>Live Monitoring</b><span>Incoming satellite, sensor and drone information.</span></div>
+      <div><b>Risk Prediction</b><span>Potential disasters and early warnings.</span></div>
+      <div><b>Disaster Simulation</b><span>Create and compare hypothetical scenarios.</span></div>
+      <div><b>Damage Assessment</b><span>Environmental, infrastructure and economic estimates.</span></div>
+      <div><b>Resource Planning</b><span>Resource requirements and deployment plans.</span></div>
+      <div><b>Historical Analytics</b><span>Previous disasters and historical patterns.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- CUSTOMERS -->
+<section id="customers">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="label">Who it is for</span>
+      <h2>Built for organizations that plan for disasters</h2>
+      <p class="lede">Teams use the modules relevant to their responsibilities. Nobody needs every feature.</p>
+    </div>
+    <div class="cust">
+      <div><b>Local municipalities</b><span>Flood prediction, community protection and evacuation planning.</span></div>
+      <div><b>Disaster prevention organizations</b><span>Disaster forecasting and emergency preparedness.</span></div>
+      <div><b>Forest management organizations</b><span>Forest fire monitoring and simulation.</span></div>
+      <div><b>Industrial estate operators</b><span>Environmental risk and industrial disaster planning.</span></div>
+      <div><b>Infrastructure operators</b><span>Risk to roads, bridges and facilities.</span></div>
+      <div><b>Environmental organizations</b><span>Monitor change and assess potential damage.</span></div>
+      <div><b>Emergency response organizations</b><span>Resource planning and coordination.</span></div>
+      <div><b>Insurance companies</b><span>Geographic exposure and potential disaster losses.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- DIFFERENT -->
+<section class="alt-bg">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="label">What makes it different</span>
+      <h2>Not another monitoring tool. A connected workflow.</h2>
+      <p class="lede">Environmental monitoring, weather forecasting and flood modeling already exist. Forest Guardian&rsquo;s value is joining every stage of disaster management in one platform.</p>
+    </div>
+    <table>
+      <thead><tr><th>Traditional approach</th><th>Forest Guardian</th></tr></thead>
+      <tbody>
+        <tr><td style="font-size:1rem;font-weight:400;font-family:var(--sans)">Monitors environmental conditions</td><td>Integrates multiple environmental data sources</td></tr>
+        <tr><td style="font-size:1rem;font-weight:400;font-family:var(--sans)">Identifies existing risks</td><td>Analyzes conditions to estimate potential risks</td></tr>
+        <tr><td style="font-size:1rem;font-weight:400;font-family:var(--sans)">Displays disaster information</td><td>Simulates possible disaster scenarios</td></tr>
+        <tr><td style="font-size:1rem;font-weight:400;font-family:var(--sans)">Assesses damage after incidents</td><td>Estimates potential damage before incidents</td></tr>
+        <tr><td style="font-size:1rem;font-weight:400;font-family:var(--sans)">Plans resources separately</td><td>Connects simulations with resource planning</td></tr>
+        <tr><td style="font-size:1rem;font-weight:400;font-family:var(--sans)">Reviews history separately</td><td>Feeds history into risk analysis and model validation</td></tr>
+      </tbody>
+    </table>
+    <div class="chain"><span>Monitoring</span><i>&rarr;</i><span>Prediction</span><i>&rarr;</i><span>Simulation</span><i>&rarr;</i><span>Damage assessment</span><i>&rarr;</i><span>Response planning</span><i>&rarr;</i><span>Historical learning</span></div>
+  </div>
+</section>
+
+<!-- PRINCIPLES -->
+<section class="dark" id="principles">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="label">Responsible by design</span>
+      <h2>Decision support, with people in charge</h2>
+    </div>
+    <div class="princ">
+      <div><h3>Humans decide</h3><p>Forest Guardian informs decisions. Evacuation, dispatch and emergency actions remain with qualified human authorities.</p></div>
+      <div><h3>Uncertainty is visible</h3><p>Every forecast communicates confidence and the factors behind it. Prediction estimates risk; it does not promise outcomes.</p></div>
+      <div><h3>Models are validated</h3><p>More data does not automatically mean better accuracy. Models are evaluated, recalibrated and validated against real outcomes.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ROADMAP -->
+<section id="roadmap">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="label">Roadmap</span>
+      <h2>Prove one hazard first, then expand</h2>
+      <p class="lede">We start with forest fires or floods, validate prediction and simulation, and only then add further disaster types.</p>
+    </div>
+    <div class="road">
+      <div><span class="st">Stage 1</span><h3>Prototype</h3><ul><li>Digital twin visualization</li><li>Simulated disaster scenarios</li><li>Basic prediction models on sample data</li></ul></div>
+      <div><span class="st">Stage 2</span><h3>MVP</h3><ul><li>Real environmental datasets</li><li>Basic early warnings</li><li>One validated simulation model</li><li>Resource-planning features</li></ul></div>
+      <div><span class="st">Stage 3</span><h3>Full product</h3><ul><li>Multiple disaster types</li><li>Continuous data integration</li><li>Validated forecasting and advanced simulation</li><li>Historical learning and organizational deployment</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="alt-bg" id="faq">
+  <div class="wrap">
+    <div class="sec-head"><span class="label">FAQ</span><h2>Common questions</h2></div>
+    <details open><summary>Does Forest Guardian guarantee that a disaster will happen?</summary><p>No. The platform estimates risk from available data, models and uncertainty, and shows its confidence. Its purpose is to give organizations earlier warning and more time to prepare.</p></details>
+    <details><summary>Is it an autonomous emergency-response system?</summary><p>No. It is a decision-support platform. Evacuation, dispatch and route authorization stay with the responsible authorities and qualified people.</p></details>
+    <details><summary>Which disasters are supported?</summary><p>The platform is designed to handle floods, forest fires, landslides, urban heat and industrial or environmental hazards. Development starts with one hazard, forest fire or flood, which is proven before others are added.</p></details>
+    <details><summary>What data does it use?</summary><p>Satellite imagery, IoT sensors, drones, and historical and external data such as weather records, topography, population, roads and emergency facilities.</p></details>
+    <details><summary>How does the system improve over time?</summary><p>After an incident, predictions and simulations are compared with actual outcomes. The models are then evaluated, recalibrated and validated, so improvement comes from verification rather than data volume alone.</p></details>
+    <details><summary>Who can use it?</summary><p>Municipalities, disaster prevention and emergency response organizations, forest managers, industrial estate and infrastructure operators, environmental organizations and insurers, each with the modules relevant to their role.</p></details>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="wrap contact">
+    <div>
+      <span class="label">Get in touch</span>
+      <h2>Request a briefing</h2>
+      <p class="lede">Tell us about your region and the hazards you plan for. We will walk you through how the platform could support your team.</p>
+      <div class="meta">
+        <div><b>Email</b>hello@forestguardian.example</div>
+        <div><b>Response time</b>We reply within two business days</div>
+        <div><b>Best for</b>Municipalities, emergency agencies, forest and infrastructure operators, insurers</div>
+      </div>
+    </div>
+    <form id="cform" novalidate>
+      <div class="row2">
+        <div><label for="cn">Full name</label><input type="text" id="cn" required></div>
+        <div><label for="co">Organization</label><input type="text" id="co"></div>
+      </div>
+      <div><label for="ce">Work email</label><input type="email" id="ce" required></div>
+      <div><label for="ch">Main hazard of interest</label>
+        <select id="ch"><option>Forest fires</option><option>Floods</option><option>Landslides</option><option>Industrial hazards</option><option>Urban heat</option><option>Multiple / not sure</option></select></div>
+      <div><label for="cm">How can we help?</label><textarea id="cm" rows="4"></textarea></div>
+      <button class="btn" type="submit">Send request</button>
+      <div id="fmsg" role="status"></div>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="fgrid">
+      <div>
+        <a class="brand" href="#top" style="color:#fff;padding:0"><svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="#f4f1ea"/><g fill="none" stroke="#5d7d4c" stroke-width="1.2"><ellipse cx="20" cy="21" rx="15" ry="11"/><ellipse cx="20" cy="21" rx="10" ry="7"/></g><path d="M20 8 28 22H12z" fill="#17392b"/><path d="M20 15 25 24H15z" fill="#f4f1ea"/><circle cx="20" cy="21" r="2.4" fill="#d4472a"/></svg><span><b style="color:#fff;font-size:1.15rem">Forest Guardian</b></span></a>
+        <p class="disc">An integrated disaster intelligence platform. Predict. Simulate. Prepare. Protect.</p>
+      </div>
+      <div><h6>Platform</h6><a href="#platform">Capabilities</a><a href="#data">Data sources</a><a href="#simulation">Simulation</a><a href="#product">Dashboard</a></div>
+      <div><h6>Solutions</h6><a href="#solutions">Floods</a><a href="#solutions">Forest fires</a><a href="#solutions">Landslides</a><a href="#solutions">Industrial</a></div>
+      <div><h6>Company</h6><a href="#principles">Responsible use</a><a href="#roadmap">Roadmap</a><a href="#faq">FAQ</a><a href="#contact">Contact</a></div>
+    </div>
+    <div class="fbot"><span>&copy; <span id="yr">2026</span> Forest Guardian. All rights reserved.</span><span>Forecasts and simulations are decision-support estimates, not guarantees.</span></div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var NS="http://www.w3.org/2000/svg";
+  function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+  function el(n,at,p){var e=document.createElementNS(NS,n);for(var k in at)e.setAttribute(k,at[k]);if(p)p.appendChild(e);return e}
+
+  // topographic contours
+  function contours(svg,w,h,peaks,stroke,op,seed){
+    var r=rng(seed),g=el('g',{fill:'none',stroke:stroke,'stroke-opacity':op,'stroke-width':1},svg);
+    peaks.forEach(function(p){
+      var ph=[r()*6,r()*6,r()*6],am=[.08,.05,.03];
+      for(var rad=p.r;rad>12;rad-=p.step){
+        var d='',n=90;
+        for(var i=0;i<=n;i++){
+          var t=i/n*Math.PI*2,k=1+am[0]*Math.sin(2*t+ph[0]+rad/60)+am[1]*Math.sin(3*t+ph[1])+am[2]*Math.sin(5*t+ph[2]+rad/40);
+          var x=p.x+Math.cos(t)*rad*k*(p.sx||1),y=p.y+Math.sin(t)*rad*k*(p.sy||.8);
+          d+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1);
+        }
+        el('path',{d:d+'Z','stroke-width':rad%(p.step*4)<p.step?1.6:.8},g);
+      }
+    });
+  }
+  function pin(svg,x,y,c,lbl,light){
+    el('circle',{cx:x,cy:y,r:9,fill:c,'fill-opacity':.2},svg);
+    el('circle',{cx:x,cy:y,r:3.6,fill:c},svg);
+    if(lbl){var t=el('text',{x:x+10,y:y+4,'font-family':'IBM Plex Mono,monospace','font-size':10,fill:light?'#14241b':'#cfe0d3'},svg);t.textContent=lbl}
+  }
+
+  // hero map
+  var hm=document.getElementById('heroMap');
+  el('rect',{width:600,height:520,fill:'#0f2a1f'},hm);
+  contours(hm,600,520,[{x:360,y:230,r:260,step:22},{x:140,y:400,r:190,step:20,sy:.9}],'#6f9b7e',.55,7);
+  el('path',{d:'M-10 120 C120 160 180 90 300 130 S470 200 610 150',fill:'none',stroke:'#4f9cc0','stroke-width':5,'stroke-opacity':.7},hm);
+  el('path',{d:'M30 520 C150 400 260 360 360 300 S520 170 610 120',fill:'none',stroke:'#cfe0d3','stroke-width':1.4,'stroke-dasharray':'7 6','stroke-opacity':.6},hm);
+  el('path',{d:'M300 190 L430 150 L500 250 L440 330 L330 320 L280 260Z',fill:'#d4472a','fill-opacity':.22,stroke:'#d4472a','stroke-width':1.5,'stroke-dasharray':'5 4'},hm);
+  el('path',{d:'M360 230 L440 205 L470 270 L420 310 L360 300Z',fill:'#d4472a','fill-opacity':.28},hm);
+  var tx=el('text',{x:308,y:182,'font-family':'IBM Plex Mono,monospace','font-size':10,fill:'#f2a08f'},hm);tx.textContent='RISK ZONE / ELEVATED';
+  [[120,220,'S-014'],[220,330,'S-021'],[520,360,'S-033'],[470,90,'S-040'],[90,470,'S-052']].forEach(function(p){pin(hm,p[0],p[1],'#9bbf8a',p[2])});
+  var rb=el('g',{},hm);[[498,140],[516,132],[508,152]].forEach(function(p){el('rect',{x:p[0],y:p[1],width:10,height:10,fill:'#f4f1ea'},rb)});
+  var ct=el('text',{x:470,y:126,'font-family':'IBM Plex Mono,monospace','font-size':10,fill:'#f4f1ea'},hm);ct.textContent='COMMUNITY';
+
+  // app map
+  var am=document.getElementById('appMap');
+  el('rect',{width:560,height:440,fill:'#eef0e4'},am);
+  contours(am,560,440,[{x:300,y:210,r:230,step:20},{x:90,y:360,r:150,step:18}],'#8a9b6b',.7,21);
+  el('path',{d:'M-10 90 C110 130 190 70 300 110 S460 170 570 120',fill:'none',stroke:'#2e6f8e','stroke-width':5,'stroke-opacity':.75},am);
+  el('path',{d:'M250 170 L380 130 L460 230 L400 320 L290 300Z',fill:'#d4472a','fill-opacity':.2,stroke:'#d4472a','stroke-width':1.5,'stroke-dasharray':'5 4'},am);
+  el('path',{d:'M290 190 L380 160 L420 240 L370 290 L300 270Z',fill:'#d4472a','fill-opacity':.28},am);
+  pin(am,310,225,'#d4472a','',true);
+  [[90,200,'S-014'],[200,340,'S-021'],[480,330,'S-033']].forEach(function(p){pin(am,p[0],p[1],'#17392b',p[2],true)});
+  [[440,90],[456,84],[448,104]].forEach(function(p){el('rect',{x:p[0],y:p[1],width:10,height:10,fill:'#14241b'},am)});
+
+  // simulator
+  var sm=document.getElementById('simMap');
+  el('rect',{width:640,height:420,fill:'#eef0e4'},sm);
+  contours(sm,640,420,[{x:330,y:210,r:260,step:20},{x:120,y:330,r:160,step:18},{x:560,y:330,r:130,step:18}],'#8a9b6b',.7,3);
+  el('path',{d:'M-10 80 C110 120 200 50 320 90 S520 150 650 100',fill:'none',stroke:'#2e6f8e','stroke-width':5,'stroke-opacity':.75},sm);
+  var road=el('path',{d:'M40 420 C140 330 240 290 330 250 S520 170 650 150',fill:'none',stroke:'#4d5b52','stroke-width':2,'stroke-dasharray':'8 6'},sm);
+  var IG={x:260,y:235},COM={x:520,y:150},RD={x:420,y:200};
+  var fg=el('g',{transform:'translate('+IG.x+','+IG.y+')'},sm);
+  var rot=el('g',{},fg);
+  var fe2=el('ellipse',{cx:0,cy:0,rx:10,ry:10,fill:'#d99a1c','fill-opacity':.18,stroke:'#d99a1c','stroke-width':1.2,'stroke-dasharray':'5 4'},rot);
+  var fe=el('ellipse',{cx:0,cy:0,rx:10,ry:10,fill:'#d4472a','fill-opacity':.32,stroke:'#d4472a','stroke-width':1.5},rot);
+  el('circle',{cx:IG.x,cy:IG.y,r:5,fill:'#14241b'},sm);
+  var il=el('text',{x:IG.x-24,y:IG.y+22,'font-family':'IBM Plex Mono,monospace','font-size':10,fill:'#14241b'},sm);il.textContent='IGNITION';
+  var cg=el('g',{},sm);[[0,0],[16,-6],[8,12],[-14,8]].forEach(function(p){el('rect',{x:COM.x+p[0],y:COM.y+p[1],width:10,height:10,fill:'#14241b'},cg)});
+  var cl=el('text',{x:COM.x-14,y:COM.y-16,'font-family':'IBM Plex Mono,monospace','font-size':10,fill:'#14241b'},sm);cl.textContent='COMMUNITY';
+  el('circle',{cx:RD.x,cy:RD.y,r:3,fill:'#4d5b52'},sm);
+  var arrow=el('g',{transform:'translate(60,50)'},sm);
+  el('circle',{r:26,fill:'#fbfaf6',stroke:'#14241b'},arrow);
+  var ar=el('path',{d:'M0 -16 L7 6 L0 2 L-7 6Z',fill:'#14241b'},arrow);
+  var wl=el('text',{x:0,y:44,'text-anchor':'middle','font-family':'IBM Plex Mono,monospace','font-size':9,fill:'#4d5b52'},arrow);wl.textContent='WIND';
+
+  var spd=document.getElementById('wspd'),dir=document.getElementById('wdir'),fuel=document.getElementById('fuel'),plan=document.getElementById('plan');
+  var cards=['N','NE','E','SE','S','SW','W','NW'];
+  function inside(px,py,a,b,deg){
+    var dx=px-IG.x,dy=py-IG.y,rad=-(deg-90)*Math.PI/180;
+    var x=dx*Math.cos(rad)-dy*Math.sin(rad),y=dx*Math.sin(rad)+dy*Math.cos(rad);
+    var cx=a*.4;return Math.pow((x-cx)/a,2)+Math.pow(y/b,2)<=1;
+  }
+  function run(){
+    var s=+spd.value,d=+dir.value,f=+fuel.value,p=+plan.value;
+    document.getElementById('vspd').textContent=s+' km/h';
+    document.getElementById('vdir').textContent=d+'\u00b0 '+cards[Math.round(d/45)%8];
+    var a=(38+s*3.6)*f,b=(34+s*.9)*f;
+    var ap=p,aa=a*ap,bb=b*ap;
+    var deg=d-90;
+    rot.setAttribute('transform','rotate('+deg+')');
+    fe2.setAttribute('cx',a*.4);fe2.setAttribute('rx',a);fe2.setAttribute('ry',b);
+    fe.setAttribute('cx',aa*.4);fe.setAttribute('rx',aa);fe.setAttribute('ry',bb);
+    ar.setAttribute('transform','rotate('+d+')');
+    var km2=Math.PI*aa*bb/10000*4;
+    document.getElementById('oArea').textContent=km2.toFixed(1)+' km\u00b2';
+    var hit=inside(COM.x+5,COM.y+5,aa,bb,deg);
+    var c=document.getElementById('oCom');c.textContent=hit?'Exposed':'Not reached';c.className=hit?'bad':'ok';
+    var rh=inside(RD.x,RD.y,aa,bb,deg);
+    var r=document.getElementById('oRoad');r.textContent=rh?'Affected':'Clear';r.className=rh?'bad':'ok';
+    document.getElementById('oCrew').textContent=Math.max(2,Math.ceil(km2*2.2));
+  }
+  [spd,dir,fuel,plan].forEach(function(e){e.addEventListener('input',run)});
+  run();
+
+  // tabs
+  var tabs=document.querySelectorAll('.tab'),panels=document.querySelectorAll('.panel');
+  tabs.forEach(function(t){t.addEventListener('click',function(){
+    tabs.forEach(function(x){x.setAttribute('aria-selected','false')});t.setAttribute('aria-selected','true');
+    panels.forEach(function(p){p.classList.toggle('on',p.dataset.p===t.dataset.t)});
+  })});
+
+  // nav
+  var nav=document.getElementById('nav');
+  document.getElementById('burger').addEventListener('click',function(){nav.classList.toggle('open')});
+  nav.addEventListener('click',function(e){if(e.target.tagName==='A')nav.classList.remove('open')});
+
+  // form -> opens email client with details filled in
+  document.getElementById('cform').addEventListener('submit',function(e){
+    e.preventDefault();
+    var n=document.getElementById('cn').value.trim(),em=document.getElementById('ce').value.trim(),msg=document.getElementById('fmsg');
+    if(!n||!/^\S+@\S+\.\S+$/.test(em)){msg.style.color='#d4472a';msg.textContent='Please enter your name and a valid email address.';return}
+    var body='Name: '+n+'\nOrganization: '+document.getElementById('co').value+'\nEmail: '+em+'\nHazard: '+document.getElementById('ch').value+'\n\n'+document.getElementById('cm').value;
+    window.location.href='mailto:hello@forestguardian.example?subject='+encodeURIComponent('Briefing request from '+n)+'&body='+encodeURIComponent(body);
+    msg.style.color='';msg.textContent='Thank you. Your email app should open with the request ready to send.';
+  });
+  document.getElementById('yr').textContent=new Date().getFullYear();
+})();
+</script>
+</body>
+</html>
